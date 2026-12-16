@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+   Minimal hardening: the shared preferences file contains the
+   Wi-Fi Direct passphrase, so it is excluded from cloud backup / device migration.
+   This file applies to devices running Android 11 (API 30) and below.
+-->
+<full-backup-content>
+    <exclude domain="sharedpref" path="linkhelm_prefs.xml"/>
+    <!-- v0.8.1: the VPN service writes the same SOCKS5 credentials in
+         plaintext into files/linkhelm_lwip.yml — exclude it too, otherwise
+         the prefs exclusion is bypassed by the file domain. -->
+    <exclude domain="file" path="linkhelm_lwip.yml"/>
+</full-backup-content>

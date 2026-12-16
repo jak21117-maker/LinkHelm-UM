@@ -1,0 +1,70 @@
+; LinkHelm-exp optional policy switches.
+; Copy to the folder containing LinkHelmExp.exe and rename to exp_policy.ini.
+; ABSENT file = current defaults below. Change ONE setting at a time.
+[LinkHelm-exp]
+
+; v0.7.1: the retired TransportMode/MuxPort keys are ignored for
+; backward compatibility. SOCKS5 (TCP CONNECT + DNS pool + UDP ASSOCIATE)
+; is the only data plane; there is no auxiliary listener or handshake.
+
+; UDP/443 (QUIC, some games): proxy = offer to SOCKS5 UDP ASSOCIATE (default)
+;                            drop  = explicitly discard and count
+Udp443=proxy
+
+; Global IPv6 egress: block = fail-closed (default, phone SOCKS5 is IPv4-only)
+;                     allow = compatibility test only
+IPv6=block
+
+; AAAA DNS replies: suppress = NOERROR/empty (default, forces IPv4)
+;                   allow    = query upstream normally (test only)
+Aaaa=suppress
+
+; Add an inbound firewall allow rule for this exe on ALL profiles.
+; Needs elevation. Public-classified adapters can silently drop the
+; redirected SYN without it. Default 0 = detect/report only.
+FirewallInboundAllow=0
+
+; v0.7.14 logging: fixed UI status updates every 5 seconds.
+; FlowLog=0 (default): no appended periodic stats or per-flow lifecycle rows;
+;   grouped failure events and lifecycle messages remain.
+; FlowLog=1: full per-flow and periodic diagnostic rows.
+FlowLog=0
+
+; Detailed diagnostic row cadence (30..300 seconds, default 60).
+; Only applies to periodic file diagnostics; fixed UI status is unaffected.
+StatsIntervalSec=60
+
+; DNS is application-level (WinDivert UDP:53 -> SOCKS5 TCP DNS).
+; The system/adapter DNS is never changed; nothing needs restoring.
+
+; beta0.4.9 routing (relay_mode). The native/B route has NO Internet on the
+; phone's Wi-Fi Direct link (P2P group does not NAT forwarded packets), so
+; sending any process down it drops that process offline. The default is now
+; all-relay so the game (LOL) stays online:
+;   0 (default) = A++ : EVERY process - game client, browser AND the ACE/Guard/
+;                 Vanguard/EAC/BattlEye/TenProtect denylist - goes through the
+;                 WinDivert local-reflection -> phone SOCKS5 route. All processes
+;                 take the IDENTICAL path (lowest anti-cheat fingerprint). DNS
+;                 is always on this route.
+;   1           = beta0.4.8 opt-in: denylist -> SOCKS5 relay, all others ->
+;                 native direct (NO Internet here - game will go offline).
+;   2           = legacy opt-in: denylist -> native direct, others -> SOCKS5.
+; Only set 1/2 on a machine with a real native default route.
+; RelayMode=0
+;
+; Standard SOCKS5 handshake only. Old FastHandshake is ignored.
+;
+; v0.7.8 phone endpoint probe. Healthy idle (TCP=0) is never loss.
+; Upstream and authentication failures are diagnostic only. Consecutive
+; dial-stage network failures spanning at least 30s, with no recent verified
+; I/O, classify the phone endpoint as unreachable (not physical-link proof).
+; StopOnLinkLoss=0: explicitly retain capture and report only.
+; StopOnLinkLoss=1 (default): serialized stop, release capture, NEVER auto-reconnect.
+; WARNING: after capture release, Windows may use another native route.
+PhoneLiveness=1
+ProbeIntervalSec=10
+ProbeStrikes=3
+StopOnLinkLoss=1
+
+; v0.7.14: TCP/UDP share the IO backend. Old TcpIoMux settings are ignored.
+; UI status updates every 5s. Detailed file stats follow StatsIntervalSec.
